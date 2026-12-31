@@ -93,7 +93,7 @@ export const makeLlmsTxt = (introduction: Introduction, place: Place): LlmsTxt =
         introduction.description && `> ${asLine(introduction.description)}`,
         introduction.details,
         ...sections,
-        ...section(REST, [...left].sort(byPath).map(rowOf)),
+        ...section(sections.length > 0 ? REST : NO_GROUP, [...left].sort(byPath).map(rowOf)),
         ...section(
           LANGUAGES,
           others.map((other) => `- [${other.label}](${linkOf(listOf(other), place)})`),

@@ -160,7 +160,7 @@ A page that is not translated yet is listed with its original text, as Starlight
 - What the browser draws (`client:only`) is missing from the copy.
 - The arrows of an SVG diagram are lost. Its words stay.
 - A formula drawn by MathJax becomes `[formula]`, as its TeX is not in the built page. KaTeX keeps it.
-- The groups in `llms.txt` come from Starlight's own sidebar. If your `Sidebar` component draws another one, every page is under "Other pages".
+- The groups in `llms.txt` come from Starlight's own sidebar. If your `Sidebar` component draws another one, every page is under "Docs".
 - There is no `llms-full.txt`. [starlight-llms-txt](https://github.com/delucis/starlight-llms-txt) writes one.
 
 ## Changes and bugs
