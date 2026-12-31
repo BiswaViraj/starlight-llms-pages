@@ -10,6 +10,10 @@ pnpm test
 
 `pnpm test` builds the sites in `test/sites` and compares what comes out with the README and the pages.
 
+## The plugin's page
+
+https://biswaviraj.github.io/starlight-llms-pages/ is made from the `page` folder. `pnpm build:page` builds it, and every push to `main` puts it online. Its examples come from the README and `test/sites/kennel`. `page/public/share.png` is a picture of `page/share.html`, 1200 by 630.
+
 ## Say what changed
 
 When somebody who uses the plugin would notice your change, run `pnpm changeset`, pick how much it changes, and write one line about it in their words. Commit the file it makes with your change.

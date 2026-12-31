@@ -1,6 +1,6 @@
 # starlight-llms-pages
 
-Writes [`llms.txt`](https://llmstxt.org) and a Markdown copy of every page of a [Starlight](https://starlight.astro.build) site.
+Writes [`llms.txt`](https://llmstxt.org) and a Markdown copy of every page of a [Starlight](https://starlight.astro.build) site. [Its own page](https://biswaviraj.github.io/starlight-llms-pages/) shows a page beside its copy.
 
 The copies are made from the built pages, not from their source. Your own components, API pages and text filled from data come out as they are on the page.
 

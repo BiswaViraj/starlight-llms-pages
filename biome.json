@@ -15,6 +15,14 @@
     }
   },
   "files": {
-    "includes": ["src/**", "test/*.ts", "test/**/*.mjs", "*.json", ".changeset/*.json"]
+    "includes": [
+      "src/**",
+      "test/*.ts",
+      "test/**/*.mjs",
+      "page/*.mjs",
+      "page/src/**/*.css",
+      "*.json",
+      ".changeset/*.json"
+    ]
   }
 }

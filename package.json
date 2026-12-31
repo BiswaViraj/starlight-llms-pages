@@ -13,7 +13,7 @@
     "starlight-plugin",
     "withastro"
   ],
-  "homepage": "https://github.com/BiswaViraj/starlight-llms-pages#readme",
+  "homepage": "https://biswaviraj.github.io/starlight-llms-pages/",
   "bugs": "https://github.com/BiswaViraj/starlight-llms-pages/issues",
   "repository": {
     "type": "git",
@@ -73,6 +73,7 @@
     "check": "biome check . && tsc",
     "check:package": "node --run build && publint --strict && attw --pack . --profile esm-only",
     "test": "node --run build && node --test --test-concurrency=1 test/*.test.ts",
+    "build:page": "node --run build && astro build --root page",
     "prepublishOnly": "node --run build"
   },
   "peerDependencies": {

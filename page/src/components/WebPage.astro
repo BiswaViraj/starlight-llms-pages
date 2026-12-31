@@ -1,0 +1,11 @@
+---
+type Props = { title: string };
+
+const { title } = Astro.props;
+const html = (await Astro.slots.render("default")).replace(/(<\/?)h2\b/g, "$1h3");
+---
+
+<div class="web-page">
+  <p class="page-title">{title}</p>
+  <Fragment set:html={html} />
+</div>
