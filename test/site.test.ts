@@ -7,6 +7,8 @@ import { lostWords } from "./words.ts";
 
 const isList = (name: string): boolean => name.endsWith("llms.txt");
 
+const isCopy = (name: string): boolean => name.endsWith(".md");
+
 const linksIn = (markdown: string): string[] =>
   [...markdown.matchAll(/\]\((https:\/\/parts\.example[^)\s#]*)/g)].map(([, link]) => link ?? "");
 
@@ -39,7 +41,7 @@ for (const [name, config] of Object.entries(addresses))
       .flatMap(([file, text]) => (isList(file) ? linksIn(text) : []))
       .map((link) => fileOf(link, base));
     assert.deepEqual(
-      [...copies.keys()].filter((file) => !isList(file) && !listed.includes(file)),
+      [...copies.keys()].filter((file) => isCopy(file) && !listed.includes(file)),
       [],
     );
     const fromPages = [...pages.values()].flatMap((page) =>
@@ -49,7 +51,7 @@ for (const [name, config] of Object.entries(addresses))
     );
     const linked = [...[...copies.values()].flatMap(linksIn), ...fromPages].map((link) => fileOf(link, base));
     assert.deepEqual(
-      linked.filter((file) => /\.md$|llms\.txt$/.test(file) && !copies.has(file)),
+      linked.filter((file) => /\.md$|llms(-full)?\.txt$/.test(file) && !copies.has(file)),
       [],
     );
   });
@@ -57,7 +59,7 @@ for (const [name, config] of Object.entries(addresses))
 test("no word of a page is lost, save what `excludeElements` names", async () => {
   const site: Built = await buildSite("parts");
   const lost = [...site.copies]
-    .filter(([file]) => !isList(file))
+    .filter(([file]) => isCopy(file))
     .map(([file, copy]) => [file, lostWords(pageOf(site, file), copy, [".feedback"])] as const);
   assert.deepEqual(
     lost.filter(([, words]) => words.length > 0),
@@ -73,6 +75,26 @@ test("what stands around a page stays out of its copy", async () => {
   );
 });
 
+test("llms-full.txt has every page of llms.txt, in its order, with its address", async () => {
+  const { copies } = await buildSite("parts");
+  for (const folder of ["", "/fr"]) {
+    const addresses = linksIn(copies.get(`${folder}/llms.txt`) ?? "").filter(isCopy);
+    const [, ...pages] = (copies.get(`${folder}/llms-full.txt`) ?? "").split(/\n(?=# .*\n\nSource: )/);
+    assert.deepEqual(
+      pages.map((page) => page.replace(/\n\nSource: .*/, "")),
+      addresses.map((address, index) =>
+        (copies.get(fileOf(address, "")) ?? "")
+          .replaceAll("](#", `](${address}#`)
+          .replace(/\[\^(?=\d\])/g, `[^${index + 1}-`),
+      ),
+    );
+    assert.deepEqual(
+      pages.map((page) => page.match(/\n\nSource: (.*)/)?.[1]),
+      addresses,
+    );
+  }
+});
+
 test("a file of yours in public/ is never written over", async () => {
   const folder = new URL("./sites/kennel/public/guides/", import.meta.url);
   await mkdir(folder, { recursive: true });
@@ -81,5 +103,21 @@ test("a file of yours in public/ is never written over", async () => {
     await assert.rejects(buildSite("kennel"), /`public\/guides\/upgrade\.md` already exists/);
   } finally {
     await rm(new URL("../", folder), { recursive: true });
+  }
+});
+
+test("an llms-full.txt of yours stays, unless the option is on", async () => {
+  const folder = new URL("./sites/kennel/public/", import.meta.url);
+  await mkdir(folder, { recursive: true });
+  try {
+    await writeFile(new URL("llms-full.txt", folder), "Mine.\n");
+    const { copies } = await buildSite("kennel");
+    assert.equal(copies.get("/llms-full.txt"), "Mine.\n");
+    await assert.rejects(
+      buildSite("kennel", { configFile: "./full.config.mjs" }),
+      /`public\/llms-full\.txt` already exists/,
+    );
+  } finally {
+    await rm(folder, { recursive: true });
   }
 });

@@ -1,9 +1,11 @@
 import type { Element } from "hast";
 import type { PhrasingContent } from "mdast";
+import { OWN } from "../own-marks.ts";
 import { flowOf, type Handlers, paragraph, plain, raw } from "./convert.ts";
 import { attribute, every, first, isElement, lineOf, removeFrom, tagged, textOf } from "./html.ts";
 
-const footnoteName = (address: string | undefined): string => (address ?? "").replace(/^#?user-content-fn-/, "");
+const footnoteName = (address: string | undefined): string =>
+  `${OWN}${(address ?? "").replace(OWN, "").replace(/^#?user-content-fn-/, "")}`;
 
 const wrapped = (tagName: string, children: PhrasingContent[]): PhrasingContent[] => [
   raw(`<${tagName}>`),

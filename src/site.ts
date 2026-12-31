@@ -1,4 +1,16 @@
-import { copyOf, hrefOf, isExcluded, languageOf, linkFrom, listOf, type Place } from "./addresses.ts";
+import {
+  copyOf,
+  fullOf,
+  hrefOf,
+  isExcluded,
+  type Language,
+  languageOf,
+  linkFrom,
+  linkOf,
+  listOf,
+  type Place,
+} from "./addresses.ts";
+import { makeLlmsFullTxt } from "./llms-full-txt.ts";
 import { type Introduction, makeLlmsTxt } from "./llms-txt.ts";
 import { attribute, first } from "./markdown/html.ts";
 import { headOf } from "./markup.ts";
@@ -9,6 +21,7 @@ export type Site = {
   readonly place: Place;
   readonly introduction: Introduction;
   readonly rules: ReadingRules;
+  readonly llmsFullTxt: boolean;
 };
 
 export type Source = {
@@ -17,6 +30,11 @@ export type Source = {
 };
 
 const REPORT = "https://github.com/BiswaViraj/starlight-llms-pages/issues";
+
+export const listsOf = (languages: readonly Language[], llmsFullTxt: boolean): string[] => [
+  ...languages.map(listOf),
+  ...(llmsFullTxt ? languages.map(fullOf) : []),
+];
 
 export const isStarlightPage = (path: string, html: string, place: Place): boolean => {
   const list = hrefOf(listOf(languageOf(path, place)), place);
@@ -48,20 +66,34 @@ export const readFrom = async (site: Site, source: Source, path: string): Promis
   }
 };
 
-export type File = { readonly name: string; readonly text: string };
+export type File = { readonly name: string; readonly text: string | AsyncIterable<string> };
 
 export async function* readAll(
   site: Site,
   source: Source,
+  readCopy: (file: string) => Promise<string>,
   onPage: (path: string, page: Page) => void = () => {},
 ): AsyncGenerator<File> {
-  const list = makeLlmsTxt(site.introduction, site.place);
+  const { place, llmsFullTxt } = site;
+  const list = makeLlmsTxt(site.introduction, place, llmsFullTxt);
+  const ownMarks = new Map<string, readonly number[]>();
   for (const path of source.paths) {
     const page = await readFrom(site, source, path);
     if (!page) continue;
     onPage(path, page);
     list.add(path, page);
+    ownMarks.set(path, page.ownMarks);
     yield { name: copyOf(path), text: page.markdown };
   }
-  for (const language of site.place.languages) yield { name: listOf(language), text: list.write(language) };
+  for (const language of place.languages) yield { name: listOf(language), text: list.write(language) };
+  if (!llmsFullTxt) return;
+  for (const language of place.languages) {
+    const pages = list.pathsIn(language).map((path) => {
+      const file = copyOf(path);
+      return { file, address: linkOf(file, place), ownMarks: ownMarks.get(path) ?? [] };
+    });
+    const lead = `[llms.txt](${linkOf(listOf(language), place)}) lists these pages, each with its own file.`;
+    const opening = [...list.opening(language), lead].join("\n\n");
+    yield { name: fullOf(language), text: makeLlmsFullTxt(opening, pages, readCopy) };
+  }
 }

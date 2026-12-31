@@ -1,9 +1,10 @@
 import { request as requestHttp } from "node:http";
 import { request as requestHttps } from "node:https";
+import { text as wholeText } from "node:stream/consumers";
 import type { HookParameters, IntegrationResolvedRoute } from "astro";
-import { copyOf, decode, isExcluded, listOf, type Place, pathOf, withoutBase } from "./addresses.ts";
+import { copyOf, decode, isExcluded, type Place, pathOf, withoutBase } from "./addresses.ts";
 import { type Folders, refusePublicFile } from "./built-site.ts";
-import { hasCopy, isStarlightPage, readAll, readFrom, type Site, type Source } from "./site.ts";
+import { hasCopy, isStarlightPage, listsOf, readAll, readFrom, type Site, type Source } from "./site.ts";
 
 export const PATHS = "/_starlight-llms-pages/paths.json";
 
@@ -99,16 +100,24 @@ export const serveCopies = (server: Server, read: () => DevSite): void => {
 
   const answer = async (name: string): Promise<string | undefined> => {
     const { site, folders } = read();
-    const isList = site.place.languages.some((language) => listOf(language) === name);
+    const isList = listsOf(site.place.languages, site.llmsFullTxt).includes(name);
     if (!isList && !name.endsWith(".md")) return undefined;
     const source = await sourceOf();
     const path = isList ? undefined : [...source.paths].find((path) => copyOf(path) === name);
     if (!isList && !path) return undefined;
     refusePublicFile(name, folders);
     if (path) return (await readFrom(site, source, path))?.markdown;
-    let text: string | undefined;
-    for await (const file of readAll(site, source)) if (file.name === name) text = file.text;
-    return text;
+    const made = new Map<string, string>();
+    const readCopy = async (file: string): Promise<string> => {
+      const copy = made.get(file);
+      if (copy === undefined) throw new Error(`${file} was not made.`);
+      return copy;
+    };
+    for await (const { name: file, text } of readAll(site, source, readCopy)) {
+      if (file === name) return typeof text === "string" ? text : wholeText(text);
+      if (typeof text === "string") made.set(file, text);
+    }
+    return undefined;
   };
 
   server.middlewares.use((request, response, next) => {

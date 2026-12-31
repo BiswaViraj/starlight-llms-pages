@@ -15,6 +15,7 @@ import {
 import { tidy } from "./markdown/tidy.ts";
 import { asLine, convert, handlersFor } from "./markdown/write.ts";
 import { headOf, parse, type Tag, tagsIn } from "./markup.ts";
+import { OWN, takeMarks } from "./own-marks.ts";
 import { sidebarsWithPage } from "./sidebar.ts";
 
 export type ReadingRules = {
@@ -30,6 +31,7 @@ export type Page = {
   readonly isEmpty: boolean;
   readonly sidebars: readonly string[];
   readonly foundSelectors: readonly string[];
+  readonly ownMarks: readonly number[];
 };
 
 const CONTENT = classed("sl-markdown-content");
@@ -116,14 +118,14 @@ export const readPage = (
   const description = ownDescription === siteDescription ? "" : ownDescription;
   removeFrame(main, heading, description);
   const handlers = handlersFor(main, usualAsideTitles);
-  tidy(main, linkTo);
+  tidy(main, (href) => (href.startsWith("#") ? `${OWN}${href}` : linkTo(href)));
   const summary = description || firstSentence(main, attribute(main, "lang") ?? "en");
   const body = convert(main, handlers);
   const parts = [`# ${asLine(title)}`, description && `> ${asLine(description)}`, body];
   return {
     title,
     summary,
-    markdown: `${parts.filter(Boolean).join("\n\n")}\n`,
+    ...takeMarks(`${parts.filter(Boolean).join("\n\n")}\n`),
     isEmpty: body === "",
     sidebars: sidebarsWithPage(html, tags),
     foundSelectors,

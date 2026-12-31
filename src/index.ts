@@ -8,13 +8,13 @@ import type {
   ViteUserConfig,
 } from "astro";
 import picomatch from "picomatch";
-import { type Language, listOf, type Place } from "./addresses.ts";
-import { refuseOtherPlugin, refusePublicFile, writeCopies } from "./built-site.ts";
+import type { Language, Place } from "./addresses.ts";
+import { refuseOtherPlugin, refusePublicFile, wayOut, writeCopies } from "./built-site.ts";
 import { hasManyPages, PATHS, serveCopies } from "./dev-server.ts";
 import { languagesOf } from "./languages.ts";
 import { checkOptions } from "./options.ts";
 import { problem } from "./problem.ts";
-import type { Site } from "./site.ts";
+import { listsOf, type Site } from "./site.ts";
 
 export type StarlightLlmsPagesOptions = {
   /** Markdown to put in `llms.txt` before the list of pages. */
@@ -23,6 +23,8 @@ export type StarlightLlmsPagesOptions = {
   exclude?: string[];
   /** CSS selectors of the parts to leave out of every page, such as `[".feedback"]`. */
   excludeElements?: string[];
+  /** Also write `llms-full.txt`: every page in one file. */
+  llmsFullTxt?: boolean;
 };
 
 const NAME = "starlight-llms-pages";
@@ -49,14 +51,9 @@ const foldersOf = ({ root, publicDir }: AstroConfig) => ({
   public: fileURLToPath(publicDir),
 });
 
-const refuseOtherRoutes = (routes: readonly IntegrationResolvedRoute[], languages: readonly Language[]): void => {
-  const names = languages.map(listOf);
+const refuseOtherRoutes = (routes: readonly IntegrationResolvedRoute[], names: readonly string[]): void => {
   const other = routes.find(({ pattern }) => names.includes(pattern));
-  if (other?.origin === "project")
-    throw problem(
-      `\`${other.entrypoint}\` already exists.`,
-      "Delete it. Text of your own goes in the `details` option.",
-    );
+  if (other?.origin === "project") throw problem(`\`${other.entrypoint}\` already exists.`, wayOut(other.pattern));
   if (other) refuseOtherPlugin(other.pattern);
 };
 
@@ -76,6 +73,7 @@ const placeOf = ({ site, base, trailingSlash, build }: AstroConfig, { languages,
 const makeIntegration = (plan: Plan, logger: AstroIntegrationLogger): AstroIntegration => {
   let config: AstroConfig;
   let routes: readonly IntegrationResolvedRoute[] = [];
+  const lists = listsOf(plan.languages, plan.llmsFullTxt);
   const place = () => placeOf(config, plan);
   const site = (): Site => ({ ...plan, place: place() });
   const modules = makeModules({
@@ -98,11 +96,11 @@ const makeIntegration = (plan: Plan, logger: AstroIntegrationLogger): AstroInteg
         config = done.config;
         if (!config.site)
           logger.warn("`site` is not set in the Astro config, so the links in `llms.txt` have no domain.");
-        for (const language of plan.languages) refusePublicFile(listOf(language), foldersOf(config));
+        for (const name of lists) refusePublicFile(name, foldersOf(config));
       },
       "astro:routes:resolved"(resolved) {
         routes = resolved.routes;
-        refuseOtherRoutes(routes, plan.languages);
+        refuseOtherRoutes(routes, lists);
       },
       "astro:server:setup"({ server }) {
         serveCopies(server, () => ({
@@ -155,7 +153,9 @@ export default function starlightLlmsPages(userOptions: StarlightLlmsPagesOption
           usualAsideTitles: languages.flatMap(({ lang }) => ASIDES.map((key) => useTranslations(lang)(key))),
         };
         addRouteMiddleware({ entrypoint: `${NAME}/route-middleware`, order: "post" });
-        addIntegration(makeIntegration({ languages, exclude, introduction, rules }, logger));
+        addIntegration(
+          makeIntegration({ languages, exclude, introduction, rules, llmsFullTxt: options.llmsFullTxt }, logger),
+        );
       },
       ...misplaced,
     },
