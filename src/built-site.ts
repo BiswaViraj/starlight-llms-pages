@@ -2,33 +2,41 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import type { AstroIntegrationLogger } from "astro";
-import { copyOf, listOf, matchesPage, type Place, pathOf } from "./addresses.ts";
+import { copyOf, matchesPage, type Place, pathOf } from "./addresses.ts";
 import { problem } from "./problem.ts";
-import { hasCopy, readAll, type Site } from "./site.ts";
+import { hasCopy, listsOf, readAll, type Site } from "./site.ts";
 
 export type Folders = { readonly root: string; readonly public: string; readonly built: string };
 
 const shown = (path: string, root: string): string => relative(root, path).replaceAll("\\", "/") || ".";
 
+export const wayOut = (name: string): string => {
+  if (name.endsWith("/llms.txt")) return "Delete it. Text of your own goes in the `details` option.";
+  if (name.endsWith("/llms-full.txt")) return "Delete it, or remove the `llmsFullTxt` option.";
+  return "Delete it, or leave the page out with `exclude`.";
+};
+
 export const refusePublicFile = (name: string, folders: Omit<Folders, "built">): void => {
   const file = join(folders.public, name);
   if (!existsSync(file)) return;
-  const hint = name.endsWith("llms.txt")
-    ? "Delete it. Text of your own goes in the `details` option."
-    : "Delete it, or leave the page out with `exclude`.";
-  throw problem(`\`${shown(file, folders.root)}\` already exists.`, hint);
+  throw problem(`\`${shown(file, folders.root)}\` already exists.`, wayOut(name));
 };
 
 export const refuseOtherPlugin = (name: string): never => {
   throw problem(`Another plugin already wrote \`${name.slice(1)}\`.`, "Use only one of them.");
 };
 
-const pagesIn = async (folder: string, place: Place): Promise<{ all: string[]; copied: Map<string, string> }> => {
+const pagesIn = async (
+  folder: string,
+  rendered: ReadonlySet<string>,
+  place: Place,
+): Promise<{ all: string[]; copied: Map<string, string> }> => {
   const files = (await readdir(folder, { recursive: true })).filter((file) => file.endsWith(".html"));
   const found = files.map((file) => ({ path: pathOf(file), file: join(folder, file) }));
   found.sort((a, b) => a.path.localeCompare(b.path, "en"));
   const copied = new Map<string, string>();
-  for (const { path, file } of found) if (hasCopy(path, await readFile(file, "utf8"), place)) copied.set(path, file);
+  for (const { path, file } of found)
+    if (rendered.has(path) && hasCopy(path, await readFile(file, "utf8"), place)) copied.set(path, file);
   return { all: found.map(({ path }) => path), copied };
 };
 
@@ -51,11 +59,12 @@ export const writeCopies = async (
   site: Site,
   exclude: readonly { text: string; pattern: string }[],
   folders: Folders,
+  rendered: ReadonlySet<string>,
   logger: AstroIntegrationLogger,
 ): Promise<void> => {
-  const { place, rules } = site;
-  const { all, copied } = await pagesIn(folders.built, place);
-  for (const name of [...place.languages.map(listOf), ...[...copied.keys()].map(copyOf)]) {
+  const { place, rules, llmsFullTxt } = site;
+  const { all, copied } = await pagesIn(folders.built, rendered, place);
+  for (const name of [...listsOf(place.languages, llmsFullTxt), ...[...copied.keys()].map(copyOf)]) {
     refusePublicFile(name, folders);
     if (existsSync(join(folders.built, name))) refuseOtherPlugin(name);
   }
@@ -63,7 +72,8 @@ export const writeCopies = async (
   const empty: string[] = [];
   const foundSelectors = new Set<string>();
   const html = (path: string) => readFile(copied.get(path) ?? "", "utf8");
-  for await (const { name, text } of readAll(site, { paths: new Set(copied.keys()), html }, (path, page) => {
+  const readCopy = (file: string) => readFile(join(folders.built, file), "utf8");
+  for await (const { name, text } of readAll(site, { paths: new Set(copied.keys()), html }, readCopy, (path, page) => {
     if (page.isEmpty) empty.push(path);
     for (const selector of page.foundSelectors) foundSelectors.add(selector);
   })) {
@@ -78,8 +88,10 @@ export const writeCopies = async (
   for (const selector of rules.excludeElements)
     if (!foundSelectors.has(selector)) logger.warn(`\`excludeElements\`: no page has \`${selector}\`.`);
   warnOfEmpty(empty, logger);
-  const lists = place.languages.length > 1 ? `\`llms.txt\` in ${place.languages.length} languages` : "`llms.txt`";
+  const isMany = place.languages.length > 1;
+  const lists = ["`llms.txt`", ...(llmsFullTxt ? ["`llms-full.txt`"] : [])].join(isMany ? " and " : ", ");
+  const languages = isMany ? ` in ${place.languages.length} languages` : "";
   logger.info(
-    `${lists} and ${many(copied.size, "Markdown file", "Markdown files")} created at \`${shown(folders.built, process.cwd())}\``,
+    `${lists}${languages} and ${many(copied.size, "Markdown file", "Markdown files")} created at \`${shown(folders.built, process.cwd())}\``,
   );
 };

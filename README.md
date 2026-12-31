@@ -148,11 +148,25 @@ starlightLlmsPages({
 });
 ```
 
+### `llmsFullTxt`
+
+Set it to `true` to also get `llms-full.txt`, with every page in one file. It is for pasting all your docs into a chat, or for a tool that asks for one file.
+
+```js
+starlightLlmsPages({
+  llmsFullTxt: true,
+});
+```
+
+The pages are in the order of `llms.txt`, each with the address of its copy under its title. `llms.txt` links to the file.
+
+Leave it off when you have a lot of docs. All of them at once can be more than a model can read.
+
 ## Languages
 
-`/llms.txt` lists the pages of the default language. Every other language has its own list, such as `/fr/llms.txt`, and the lists link to each other.
+`/llms.txt` lists the pages of the default language. Every other language has its own list, such as `/fr/llms.txt`, and the lists link to each other. With `llmsFullTxt`, every language has its own `llms-full.txt` too.
 
-A page that is not translated yet is listed with its original text, as Starlight shows it.
+A page that is not translated yet is in these files with its original text, as Starlight shows it.
 
 ## Limits
 
@@ -160,8 +174,9 @@ A page that is not translated yet is listed with its original text, as Starlight
 - What the browser draws (`client:only`) is missing from the copy.
 - The arrows of an SVG diagram are lost. Its words stay.
 - A formula drawn by MathJax becomes `[formula]`, as its TeX is not in the built page. KaTeX keeps it.
+- If your `Head` component leaves out the plugin's links, the files are still written, but your pages don't point to them.
+- `llms-full.txt` can be bigger than your host allows. Cloudflare Pages takes files up to 25 MiB.
 - The groups in `llms.txt` come from Starlight's own sidebar. If your `Sidebar` component draws another one, every page is under "Docs".
-- There is no `llms-full.txt`. [starlight-llms-txt](https://github.com/delucis/starlight-llms-txt) writes one.
 
 ## Changes and bugs
 

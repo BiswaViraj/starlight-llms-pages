@@ -14,7 +14,7 @@ export const buildSite = async (name: string, addresses: AstroInlineConfig = {})
   const pages = new Map<string, string>();
   const copies = new Map<string, string>();
   for (const file of await readdir(outDir, { recursive: true })) {
-    const kept = file.endsWith(".html") ? pages : /\.md$|llms\.txt$/.test(file) ? copies : undefined;
+    const kept = file.endsWith(".html") ? pages : /\.md$|llms(-full)?\.txt$/.test(file) ? copies : undefined;
     kept?.set(`/${file.replaceAll("\\", "/")}`, await readFile(join(outDir, file), "utf8"));
   }
   return { pages, copies };

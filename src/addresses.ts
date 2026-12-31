@@ -30,7 +30,12 @@ export const languageOf = (path: string, { languages }: Place): Language => {
   return found;
 };
 
-export const listOf = ({ isDefault, prefix }: Language): string => (isDefault ? "/llms.txt" : `/${prefix}/llms.txt`);
+const inFolderOf = ({ isDefault, prefix }: Language, file: string): string =>
+  `${isDefault ? "" : `/${prefix}`}/${file}`;
+
+export const listOf = (language: Language): string => inFolderOf(language, "llms.txt");
+
+export const fullOf = (language: Language): string => inFolderOf(language, "llms-full.txt");
 
 const nameOf = (path: string): string => path.slice(1) || "index";
 
