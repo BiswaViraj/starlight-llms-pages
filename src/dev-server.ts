@@ -4,7 +4,7 @@ import { text as wholeText } from "node:stream/consumers";
 import type { HookParameters, IntegrationResolvedRoute } from "astro";
 import { copyOf, decode, isExcluded, type Place, pathOf, withoutBase } from "./addresses.ts";
 import { type Folders, refusePublicFile } from "./built-site.ts";
-import { hasCopy, isStarlightPage, listsOf, readAll, readFrom, type Site, type Source } from "./site.ts";
+import { hasCopy, listsOf, readAll, readFrom, type Site, type Source } from "./site.ts";
 
 export const PATHS = "/_starlight-llms-pages/paths.json";
 
@@ -66,7 +66,7 @@ const makeSource = (server: Server, read: () => DevSite): (() => Promise<Source>
   const holdsStarlightPages = async (paths: readonly string[], place: Place): Promise<boolean> => {
     for (const path of paths) {
       const text = await answerOf(path);
-      if (text !== undefined) return isStarlightPage(path, text, place);
+      if (text !== undefined) return hasCopy(path, text, place);
     }
     return false;
   };

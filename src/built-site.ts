@@ -26,12 +26,17 @@ export const refuseOtherPlugin = (name: string): never => {
   throw problem(`Another plugin already wrote \`${name.slice(1)}\`.`, "Use only one of them.");
 };
 
-const pagesIn = async (folder: string, place: Place): Promise<{ all: string[]; copied: Map<string, string> }> => {
+const pagesIn = async (
+  folder: string,
+  rendered: ReadonlySet<string>,
+  place: Place,
+): Promise<{ all: string[]; copied: Map<string, string> }> => {
   const files = (await readdir(folder, { recursive: true })).filter((file) => file.endsWith(".html"));
   const found = files.map((file) => ({ path: pathOf(file), file: join(folder, file) }));
   found.sort((a, b) => a.path.localeCompare(b.path, "en"));
   const copied = new Map<string, string>();
-  for (const { path, file } of found) if (hasCopy(path, await readFile(file, "utf8"), place)) copied.set(path, file);
+  for (const { path, file } of found)
+    if (rendered.has(path) && hasCopy(path, await readFile(file, "utf8"), place)) copied.set(path, file);
   return { all: found.map(({ path }) => path), copied };
 };
 
@@ -54,10 +59,11 @@ export const writeCopies = async (
   site: Site,
   exclude: readonly { text: string; pattern: string }[],
   folders: Folders,
+  rendered: ReadonlySet<string>,
   logger: AstroIntegrationLogger,
 ): Promise<void> => {
   const { place, rules, llmsFullTxt } = site;
-  const { all, copied } = await pagesIn(folders.built, place);
+  const { all, copied } = await pagesIn(folders.built, rendered, place);
   for (const name of [...listsOf(place.languages, llmsFullTxt), ...[...copied.keys()].map(copyOf)]) {
     refusePublicFile(name, folders);
     if (existsSync(join(folders.built, name))) refuseOtherPlugin(name);

@@ -67,6 +67,14 @@ test("no word of a page is lost, save what `excludeElements` names", async () =>
   );
 });
 
+test("a page without its links in the head gets a copy, and a page that Starlight did not build gets none", async () => {
+  const { copies } = await buildSite("parts");
+  assert.deepEqual(
+    ["/playground.md", "/landing.md", "/v1.md"].filter((copy) => copies.has(copy)),
+    ["/playground.md"],
+  );
+});
+
 test("what stands around a page stays out of its copy", async () => {
   const { copies } = await buildSite("parts");
   assert.deepEqual(

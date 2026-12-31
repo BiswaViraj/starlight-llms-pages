@@ -1,0 +1,6 @@
+---
+const { entry, head } = Astro.locals.starlightRoute;
+const kept = entry.id === "playground" ? head.filter(({ tag }) => tag !== "link") : head;
+---
+
+{kept.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}

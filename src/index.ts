@@ -8,7 +8,7 @@ import type {
   ViteUserConfig,
 } from "astro";
 import picomatch from "picomatch";
-import type { Language, Place } from "./addresses.ts";
+import { type Language, type Place, pathOf } from "./addresses.ts";
 import { refuseOtherPlugin, refusePublicFile, wayOut, writeCopies } from "./built-site.ts";
 import { hasManyPages, PATHS, serveCopies } from "./dev-server.ts";
 import { languagesOf } from "./languages.ts";
@@ -110,8 +110,10 @@ const makeIntegration = (plan: Plan, logger: AstroIntegrationLogger): AstroInteg
           endsWithSlash: config.trailingSlash === "always",
         }));
       },
-      async "astro:build:done"({ dir }) {
-        await writeCopies(site(), plan.exclude, { ...foldersOf(config), built: fileURLToPath(dir) }, logger);
+      async "astro:build:done"({ dir, pages }) {
+        const folders = { ...foldersOf(config), built: fileURLToPath(dir) };
+        const rendered = new Set(pages.map(({ pathname }) => pathOf(pathname)));
+        await writeCopies(site(), plan.exclude, folders, rendered, logger);
       },
     },
   };

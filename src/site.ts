@@ -4,7 +4,6 @@ import {
   hrefOf,
   isExcluded,
   type Language,
-  languageOf,
   linkFrom,
   linkOf,
   listOf,
@@ -16,6 +15,7 @@ import { attribute, first } from "./markdown/html.ts";
 import { headOf } from "./markup.ts";
 import { type Page, type ReadingRules, readPage } from "./page.ts";
 import { problem } from "./problem.ts";
+import { isStarlightPage } from "./starlight-page.ts";
 
 export type Site = {
   readonly place: Place;
@@ -36,19 +36,17 @@ export const listsOf = (languages: readonly Language[], llmsFullTxt: boolean): s
   ...(llmsFullTxt ? languages.map(fullOf) : []),
 ];
 
-export const isStarlightPage = (path: string, html: string, place: Place): boolean => {
-  const list = hrefOf(listOf(languageOf(path, place)), place);
-  return first((node) => attribute(node, "href") === list, headOf(html)) !== undefined;
-};
-
-export const hasCopy = (path: string, html: string, place: Place): boolean => {
+const linksToCopy = (path: string, html: string, place: Place): boolean => {
   const own = hrefOf(copyOf(path), place);
   const link = first(
     (node) => attribute(node, "type") === "text/markdown" && attribute(node, "href") === own,
     headOf(html),
   );
-  return link !== undefined && !isExcluded(path, place);
+  return link !== undefined;
 };
+
+export const hasCopy = (path: string, html: string, place: Place): boolean =>
+  !path.endsWith("/404") && !isExcluded(path, place) && (isStarlightPage(html) || linksToCopy(path, html, place));
 
 export const readFrom = async (site: Site, source: Source, path: string): Promise<Page | undefined> => {
   const html = await source.html(path);

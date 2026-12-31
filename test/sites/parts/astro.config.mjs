@@ -13,7 +13,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: { en: "Parts", fr: "Pièces" },
-      components: { SkipLink: "./src/components/SkipLink.astro" },
+      components: { Head: "./src/components/Head.astro", SkipLink: "./src/components/SkipLink.astro" },
       defaultLocale: "root",
       locales: { root: { label: "English", lang: "en" }, fr: { label: "Français", lang: "fr" } },
       plugins: [
