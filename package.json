@@ -1,6 +1,6 @@
 {
   "name": "starlight-llms-pages",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A plugin for Starlight, the docs theme of Astro, that writes an llms.txt and a Markdown copy of every page for LLMs to read.",
   "keywords": [
     "astro",
