@@ -1,0 +1,6 @@
+---
+const html = await Astro.slots.render("default");
+const parts = html.replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/g, '<p class="t2">$1</p>').split(/(?=<p class="t2">)/);
+---
+
+{parts.map((part, index) => <div class="of" style={`--row:${index + 3}`} set:html={part} />)}

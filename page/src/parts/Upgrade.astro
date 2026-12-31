@@ -1,0 +1,16 @@
+---
+import { frontmatter, Content } from "../../../test/sites/kennel/src/content/docs/guides/upgrade.mdx";
+import copy from "../../../test/sites/kennel/dist/guides/upgrade.md?raw";
+import Copy from "./Copy.astro";
+import Rendered from "./Rendered.astro";
+
+const parts = copy.trim().split(/\n\n(?=## |> \[!)/);
+---
+
+<div class="pair">
+  <div class="of bar" style="--row:1"><code>/guides/upgrade/</code><span>A page</span></div>
+  <div class="to bar" style="--row:1"><code>/guides/upgrade.md</code><span>Its copy</span></div>
+  <div class="of first" style="--row:2"><p class="t1">{frontmatter.title}</p></div>
+  <Rendered><Content /></Rendered>
+  <Copy {parts} />
+</div>

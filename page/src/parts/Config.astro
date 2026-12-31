@@ -1,0 +1,12 @@
+---
+import { Code } from "@astrojs/starlight/components";
+import { config } from "../readme.ts";
+import CopyButton from "./CopyButton.astro";
+
+const added = config.split("\n").flatMap((line, index) => (line.includes("starlightLlmsPages") ? [index + 1] : []));
+---
+
+<div class="config">
+  <Code code={config} lang="js" title="astro.config.mjs" mark={added} />
+  <CopyButton what="config" text={config} />
+</div>

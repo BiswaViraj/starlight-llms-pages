@@ -1,11 +1,12 @@
 {
   "name": "starlight-llms-pages",
   "version": "0.1.0",
-  "description": "Starlight plugin that writes llms.txt and a Markdown copy of every page.",
+  "description": "A plugin for Starlight, the docs theme of Astro, that writes an llms.txt and a Markdown copy of every page for LLMs to read.",
   "keywords": [
     "astro",
     "astro-integration",
     "docs",
+    "llms",
     "llms-txt",
     "llms.txt",
     "markdown",
@@ -73,7 +74,7 @@
     "check": "biome check . && tsc",
     "check:package": "node --run build && publint --strict && attw --pack . --profile esm-only",
     "test": "node --run build && node --test --test-concurrency=1 test/*.test.ts",
-    "build:page": "node --run build && astro build --root page",
+    "build:page": "node --run build && astro build --root test/sites/kennel && astro build --root page",
     "prepublishOnly": "node --run build"
   },
   "peerDependencies": {

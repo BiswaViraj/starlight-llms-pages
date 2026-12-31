@@ -1,59 +1,85 @@
 ---
-title: llms.txt and Markdown copies for Starlight docs
-description: Add llms.txt and a Markdown copy of every page to an Astro Starlight docs site with one plugin, starlight-llms-pages. Works in the build and in astro dev.
+title: llms.txt plugin for Astro Starlight, with Markdown pages
+description: &first starlight-llms-pages is a plugin for Starlight, the docs theme of Astro, that writes an llms.txt and a Markdown copy of every page for LLMs to read.
 template: splash
 hero:
   title: llms.txt and Markdown copies for Starlight docs
-  tagline: starlight-llms-pages is a plugin for Starlight, the docs theme of Astro. It writes an llms.txt that lists your pages, and a Markdown copy of each one.
-  actions:
-    - text: Install
-      link: "#install"
-    - text: README on GitHub
-      link: https://github.com/BiswaViraj/starlight-llms-pages#readme
-      variant: minimal
-      icon: external
+  tagline: *first
+head:
+  - tag: title
+    content: llms.txt plugin for Astro Starlight, with Markdown pages
 ---
-import Upgrade from "../../../../test/sites/kennel/src/content/docs/guides/upgrade.mdx";
-import FromReadme from "../../components/FromReadme.astro";
-import WebPage from "../../components/WebPage.astro";
+import Command from "../../parts/Command.astro";
+import Config from "../../parts/Config.astro";
+import List from "../../parts/List.astro";
+import Upgrade from "../../parts/Upgrade.astro";
 
-This page uses the plugin. Open its [Markdown copy](/starlight-llms-pages/index.md) and its [llms.txt](/starlight-llms-pages/llms.txt).
-
-## What comes out
-
-`/guides/upgrade/` is a page of a small docs site. `/guides/upgrade.md` is its copy.
-
-<div class="beside">
-  <WebPage title="Upgrade to version 2">
-    <Upgrade />
-  </WebPage>
-  <FromReadme start="# Upgrade to version 2" title="/guides/upgrade.md" />
+<div class="column">
+  <Upgrade />
+  <div class="facts">
+    <div>
+      <h2>Made from the built page</h2>
+      <p>Your own components, API pages and text filled from data come out as they are on the page.</p>
+    </div>
+    <div>
+      <h2>Linked from every page</h2>
+      <p>The `<head>` of every page points to its copy and to `llms.txt`.</p>
+    </div>
+    <div>
+      <h2>This page uses it too</h2>
+      <p>Open its [Markdown copy](/starlight-llms-pages/index.md) and its [llms.txt](/starlight-llms-pages/llms.txt).</p>
+    </div>
+  </div>
 </div>
 
-The copy is made from the built page, not from its source. Your own components, API pages and text filled from data come out as they are on the page.
+<section class="column">
+  <h2>llms.txt lists your pages</h2>
+  <p class="under">They are in the order of your sidebar. Pages that are not in it are under “Other pages”.</p>
+  <List />
+</section>
 
-`llms.txt` lists the pages in the order of the sidebar:
+<section class="column" id="install">
+  <h2>Install</h2>
+  <p class="under">You need Starlight 0.43 or newer.</p>
+  <ol class="steps">
+    <li>
+      <div><h3>Add the package</h3></div>
+      <Command />
+    </li>
+    <li>
+      <div>
+        <h3>Add it to your config</h3>
+        <p class="note">The two marked lines are new.</p>
+      </div>
+      <Config />
+    </li>
+    <li>
+      <div><h3>Look at what it wrote</h3></div>
+      <p class="plain">Run `astro build`, or open `/llms.txt` in `astro dev`.</p>
+    </li>
+  </ol>
+  <p class="under after">You can add text to `llms.txt`, leave pages out, and leave parts of a page out. The README has [the options](https://github.com/BiswaViraj/starlight-llms-pages#options) and [the limits](https://github.com/BiswaViraj/starlight-llms-pages#limits).</p>
+</section>
 
-<FromReadme start="# Kennel" title="/llms.txt" />
-
-The `<head>` of every page points to both files.
-
-## Install
-
-You need Starlight 0.43 or newer.
-
-<FromReadme start="npm install" />
-
-<FromReadme start="// astro.config.mjs" title="astro.config.mjs" />
-
-Run `astro build`, or open `/llms.txt` in `astro dev`.
-
-You can add text to `llms.txt`, leave pages out, and leave parts of a page out. The README has [the options](https://github.com/BiswaViraj/starlight-llms-pages#options) and [the limits](https://github.com/BiswaViraj/starlight-llms-pages#limits).
-
-## Which plugin to choose
-
-| You want | Plugin |
-| --- | --- |
-| A list of your pages in `llms.txt`, and a Markdown copy of each | starlight-llms-pages |
-| All your docs in one file, `llms-full.txt`, or a shorter one, `llms-small.txt`. Its `llms.txt` links to these files, not to the pages. | [starlight-llms-txt](https://delucis.github.io/starlight-llms-txt/) |
-| A Markdown copy of each page and no `llms.txt`, or a Starlight older than 0.43. The copies are made from the source files. | [starlight-md-txt](https://max-ostapenko.github.io/starlight-md-txt/) |
+<section class="column">
+  <h2>Which plugin to choose</h2>
+  <table>
+    <thead>
+      <tr><th scope="col">Plugin</th><th scope="col">You want</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">starlight-llms-pages</th>
+        <td>A list of your pages in `llms.txt`, and a Markdown copy of each.</td>
+      </tr>
+      <tr>
+        <th scope="row">[starlight-llms-txt](https://delucis.github.io/starlight-llms-txt/)</th>
+        <td>All your docs in one file, `llms-full.txt`, or a shorter one, `llms-small.txt`. Its `llms.txt` links to these files, not to the pages.</td>
+      </tr>
+      <tr>
+        <th scope="row">[starlight-md-txt](https://max-ostapenko.github.io/starlight-md-txt/)</th>
+        <td>A Markdown copy of each page and no `llms.txt`, or a Starlight older than 0.43. The copies are made from the source files.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>

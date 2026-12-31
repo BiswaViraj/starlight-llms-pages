@@ -1,0 +1,9 @@
+---
+import { command } from "../readme.ts";
+import CopyButton from "./CopyButton.astro";
+---
+
+<div class="command">
+  <pre><code class="language-sh">{command}</code></pre>
+  <CopyButton what="command" text={command} />
+</div>

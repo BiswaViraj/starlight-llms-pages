@@ -1,0 +1,14 @@
+---
+import Command from "../parts/Command.astro";
+
+const { title, tagline } = Astro.locals.starlightRoute.entry.data.hero ?? {};
+---
+
+<div class="column hero">
+  <h1 id="_top">{title}</h1>
+  <p class="lead">{tagline}</p>
+  <div>
+    <Command />
+    <p class="need">Then <a href="#install">add it to your config</a>.</p>
+  </div>
+</div>

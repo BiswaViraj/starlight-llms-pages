@@ -1,0 +1,43 @@
+---
+import { name } from "starlight-llms-pages/package.json";
+import Mark from "../parts/Mark.astro";
+import { repository } from "../repository.ts";
+
+const links = [
+  ["README", `${repository}#readme`],
+  ["Changelog", `${repository}/blob/main/CHANGELOG.md`],
+  ["Report a bug", `${repository}/issues`],
+  ["MIT license", `${repository}/blob/main/LICENSE`],
+];
+---
+
+<header class="column top"><slot name="header" /></header>
+<slot />
+<p class="sr-only" role="status" id="said"></p>
+<footer>
+  <div class="column">
+    <span class="name"><Mark />{name}</span>
+    <ul>{links.map(([text, href]) => <li><a href={href}>{text}</a></li>)}</ul>
+  </div>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const said = document.querySelector("#said");
+
+  document.querySelector("#theme")?.addEventListener("click", () => {
+    root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+    localStorage.setItem("starlight-theme", root.dataset.theme);
+  });
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".copy-button"))
+    button.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(button.dataset.text ?? "");
+      button.classList.add("copied");
+      if (said) said.textContent = "Copied";
+      setTimeout(() => {
+        button.classList.remove("copied");
+        if (said) said.textContent = "";
+      }, 2000);
+    });
+</script>

@@ -20,7 +20,7 @@
       "test/*.ts",
       "test/**/*.mjs",
       "page/*.mjs",
-      "page/src/**/*.css",
+      "page/src/**/*.{css,ts,mjs}",
       "*.json",
       ".changeset/*.json"
     ]

@@ -1,0 +1,9 @@
+---
+import type { Group } from "../kennel.ts";
+
+const { name, pages, groups } = Astro.props as Group;
+---
+
+<p class="g">{name}</p>
+<ul>{pages.map((page) => <li>{page}</li>)}</ul>
+{groups.map((group) => <div class="in"><Astro.self {...group} /></div>)}

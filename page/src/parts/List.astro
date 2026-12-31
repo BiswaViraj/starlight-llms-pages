@@ -1,0 +1,17 @@
+---
+import { homePage, listParts, sidebar, title } from "../kennel.ts";
+import Copy from "./Copy.astro";
+import Group from "./Group.astro";
+---
+
+<div class="pair list">
+  <div class="of bar" style="--row:1"><p class="g">The sidebar</p></div>
+  <div class="to bar" style="--row:1"><code>/llms.txt</code></div>
+  <div class="of first side" style="--row:2"><p class="g">{title}</p></div>
+  {sidebar.map((group, index) => <div class="of side" style={`--row:${index + 3}`}><Group {...group} /></div>)}
+  <div class="of side" style={`--row:${sidebar.length + 3}`}>
+    <p class="not">Not in the sidebar</p>
+    <ul><li>{homePage}, the home page</li></ul>
+  </div>
+  <Copy parts={listParts} />
+</div>

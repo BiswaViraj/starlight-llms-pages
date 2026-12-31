@@ -12,7 +12,7 @@ pnpm test
 
 ## The plugin's page
 
-https://biswaviraj.github.io/starlight-llms-pages/ is made from the `page` folder. `pnpm build:page` builds it, and every push to `main` puts it online. Its examples come from the README and `test/sites/kennel`. `page/public/share.png` is a picture of `page/share.html`, 1200 by 630.
+https://biswaviraj.github.io/starlight-llms-pages/ is made from the `page` folder. `pnpm build:page` builds it, and every push to `main` puts it online. Its examples come from the README and `test/sites/kennel`. `page/public/share.png` is a picture of `page/share.html`, 1200 by 630. The fonts are [Geist](https://github.com/vercel/geist-font), and their license is in `page/public/geist-license.txt`.
 
 ## Say what changed
 

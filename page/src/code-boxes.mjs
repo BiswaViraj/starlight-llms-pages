@@ -1,0 +1,46 @@
+const theme = (type, ink, faint) => ({
+  name: `page-${type}`,
+  type,
+  colors: { "editor.background": "#00000000", "editor.foreground": ink },
+  tokenColors: [{ settings: { foreground: ink } }, { scope: ["keyword.control"], settings: { foreground: faint } }],
+});
+
+export const codeBoxes = {
+  themes: [theme("light", "#161613", "#6d6d65"), theme("dark", "#f4f3ec", "#9a998e")],
+  emitExternalStylesheet: false,
+  useStarlightUiThemeColors: false,
+  minSyntaxHighlightingColorContrast: 0,
+  defaultProps: { wrap: true, hangingIndent: 2, overridesByLang: { sh: { frame: "none" } } },
+  styleOverrides: {
+    borderWidth: "0px",
+    gutterBorderWidth: "0px",
+    codeBackground: "transparent",
+    codeFontFamily: "var(--geist-mono)",
+    codeFontSize: "inherit",
+    codeLineHeight: "1.65",
+    codePaddingBlock: "0.875rem",
+    codePaddingInline: "1.125rem",
+    uiFontFamily: "var(--geist)",
+    frames: {
+      editorActiveTabBackground: "transparent",
+      editorActiveTabBorderColor: "transparent",
+      editorActiveTabForeground: "var(--soft)",
+      editorActiveTabIndicatorBottomColor: "transparent",
+      editorActiveTabIndicatorTopColor: "transparent",
+      editorBackground: "transparent",
+      editorTabBarBackground: "transparent",
+      editorTabBarBorderBottomColor: "var(--line)",
+      frameBoxShadowCssValue: "none",
+    },
+    textMarkers: {
+      delBackground: "var(--del)",
+      insBackground: "var(--ins)",
+      markBackground: "var(--mark)",
+      borderOpacity: "0",
+      lineMarkerAccentWidth: "0px",
+      delDiffIndicatorContent: "none",
+      insDiffIndicatorContent: "none",
+    },
+  },
+  frames: { showCopyToClipboardButton: false },
+};

@@ -1,0 +1,5 @@
+---
+import mark from "../../public/favicon.svg?raw";
+---
+
+<Fragment set:html={mark.trim().replace("<svg ", '<svg aria-hidden="true" ')} />

@@ -1,0 +1,13 @@
+---
+import { colour } from "../colour.ts";
+
+type Props = { parts: string[] };
+
+const { parts } = Astro.props;
+const spans = parts.map((part, index) => {
+  const place = index === 0 ? "to part first" : "to part";
+  return `<span class="${place}" style="--row:${index + 2}">${colour(part)}</span>`;
+});
+---
+
+<pre class="whole"><code class="language-md" set:html={spans.join("\n")} /></pre>
