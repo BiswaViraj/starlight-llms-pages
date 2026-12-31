@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  code:
+    name: Types, style and package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        uses: ./.github/actions/install
+      - name: Check types and style
+        run: pnpm check
+      - name: Check the package
+        run: pnpm check:package
+
+  sites:
+    name: Test sites on ${{ matrix.system.name }}
+    runs-on: ${{ matrix.system.runner }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        system:
+          - { name: Linux, runner: ubuntu-latest }
+          - { name: Windows, runner: windows-latest }
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        uses: ./.github/actions/install
+      - name: Build the test sites and compare them
+        run: pnpm test
+
+  packed:
+    name: README example on the ${{ matrix.versions.name }} Starlight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        versions:
+          - { name: oldest, starlight: 0.43.0, astro: 7.2.10 }
+          - { name: newest, starlight: latest, astro: latest }
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install
+        uses: ./.github/actions/install
+      - name: Install the packed file in an empty folder and build
+        run: node test/packed.ts ${{ matrix.versions.starlight }} ${{ matrix.versions.astro }}
