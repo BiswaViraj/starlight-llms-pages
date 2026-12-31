@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: { title: Kennel API, version: 2.0.0, description: Read and change the records of a shelter. }
+servers: [{ url: "https://api.kennel.example" }]
+components: { securitySchemes: { key: { type: apiKey, in: header, name: X-Key } } }
+security: [{ key: [] }]
+paths:
+  /animals/{id}:
+    get:
+      operationId: getAnimal
+      summary: Get an animal
+      description: Returns one animal with its last visit.
+      parameters:
+        - { name: id, in: path, required: true, description: The id of the animal., schema: { type: integer, minimum: 1 } }
+        - { name: view, in: query, description: How much to return., schema: { type: string, enum: [full, short], default: full } }
+      responses:
+        "200":
+          description: The animal.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [name]
+                properties:
+                  name: { type: string, description: Its name. }
+                  tags: { type: array, items: { type: string } }
+                  visit: { type: object, description: The last visit., properties: { on: { type: string, format: date, description: The day it came. }, vet: { type: string } } }
+              example: { name: Rex, tags: [dog], visit: { on: "2026-11-02", vet: Ines } }
+        "404": { description: No such animal. }

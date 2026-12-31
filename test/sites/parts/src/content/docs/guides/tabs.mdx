@@ -1,0 +1,53 @@
+---
+title: Tabs
+description: Install with your package manager.
+---
+import { Badge, Card, CardGrid, FileTree, Icon, LinkButton, LinkCard, Steps, TabItem, Tabs } from "@astrojs/starlight/components";
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm">
+
+```sh
+npm install thing
+```
+
+  </TabItem>
+  <TabItem label="pnpm">
+
+    <Tabs>
+      <TabItem label="Add">Run `pnpm add thing`.</TabItem>
+      <TabItem label="Remove">Run `pnpm remove thing`.</TabItem>
+    </Tabs>
+
+  </TabItem>
+</Tabs>
+
+<Steps>
+
+1. Make a folder.
+
+   ```sh
+   mkdir a
+   ```
+
+2. Open it.
+
+</Steps>
+
+<FileTree>
+
+- astro.config.mjs an **important** file
+- src/
+  - content/
+    - docs.md
+  - …
+- package.json
+
+</FileTree>
+
+<CardGrid>
+  <Card title="Check this out" icon="open-book">Interesting content.</Card>
+  <LinkCard title="Asides" description="Learn about asides." href="/guides/asides/" />
+</CardGrid>
+
+<LinkButton href="/guides/code/">Go to code</LinkButton> <Badge text="New" variant="tip" /> <Icon name="star" label="Favourite" />

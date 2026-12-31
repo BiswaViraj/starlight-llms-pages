@@ -1,0 +1,39 @@
+---
+title: Upgrade to version 2
+description: What to change before you update from version 1.
+---
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+
+:::danger[Back up first]
+The update rewrites the `visits` table. It **can't be undone**.
+:::
+
+## Update the package
+
+<Tabs syncKey="pkg">
+  <TabItem label="npm">
+
+```sh
+npm install kennel@2
+```
+
+  </TabItem>
+  <TabItem label="pnpm">
+
+```sh
+pnpm add kennel@2
+```
+
+  </TabItem>
+</Tabs>
+
+## Change the config
+
+The `database` option is now called `store`.
+
+```js title="kennel.config.js" del={2} ins={3}
+export default {
+  database: "./kennel.db",
+  store: "./kennel.db",
+};
+```

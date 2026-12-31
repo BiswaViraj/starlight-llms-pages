@@ -1,0 +1,31 @@
+---
+title: Own parts
+---
+import Fact from "../../../components/Fact.astro";
+import flow from "../../../drawings/flow.svg?raw";
+import sequence from "../../../drawings/sequence.html?raw";
+
+import { Aside } from "@astrojs/starlight/components";
+
+<Aside type="caution" title="Before you update">Back up `data/` first.</Aside>
+
+Made from data. Not from Markdown.
+
+# A second top heading
+
+<Fact name="Limits" rows={[{ key: "max", value: "100 a day" }]} />
+
+Today {1 + 1} things.
+
+<div class="sl-markdown-content">Nested content.</div>
+
+<button>Accordion title</button>
+<div>Accordion text.</div>
+
+**re**_do_
+
+<Fragment set:html={flow} />
+
+<Fragment set:html={sequence} />
+
+<div set:html={"<ul><li>one<li>two</ul><p>first<p>second <a href='mailto:me@example.com'>mail</a><blockquote>Said<footer>by a person</footer></blockquote>"} />

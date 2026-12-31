@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info: { title: Shelter API, version: 2.0.0, description: Read and change the records of a shelter. }
+servers:
+  - { url: "https://api.example.com", description: Production }
+  - { url: "https://test.example.com", description: Test }
+tags: [{ name: Animals, description: The animals. }]
+components:
+  securitySchemes:
+    key: { type: apiKey, in: header, name: X-Key, description: Your key. }
+    login:
+      type: oauth2
+      flows: { authorizationCode: { authorizationUrl: "https://example.com/login", tokenUrl: "https://example.com/token", scopes: { "read:animals": See the animals } } }
+  schemas:
+    Animal:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 80, description: Its name. }
+        tags: { type: array, items: { type: string }, minItems: 1 }
+        parent: { $ref: "#/components/schemas/Animal" }
+        visits:
+          type: array
+          description: Every visit.
+          items: { type: object, properties: { on: { type: string, format: date }, vet: { type: string, example: Ines } } }
+        home: { oneOf: [{ $ref: "#/components/schemas/House" }, { type: string, description: A plain address. }] }
+      additionalProperties: { type: string }
+    House: { title: House, type: object, properties: { street: { type: string, description: Where it is. } } }
+security: [{ key: [] }]
+paths:
+  /animals:
+    get:
+      tags: [Animals]
+      operationId: listAnimals
+      summary: List animals
+      parameters: [{ name: old, in: query, deprecated: true, schema: { type: [boolean, "null"] } }]
+      responses:
+        "200":
+          description: All of them.
+          headers: { X-Total: { description: How many there are., schema: { type: integer } } }
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Animal" } } } }
+    post:
+      tags: [Animals]
+      operationId: addAnimal
+      summary: Add an animal
+      deprecated: true
+      description: |
+        Adds one. It has to be **alive**.
+
+        See [the rules](https://example.com/rules).
+      externalDocs: { url: "https://example.com/add", description: How to add }
+      security: [{ login: ["read:animals"] }]
+      requestBody:
+        required: true
+        description: The animal to add.
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Animal" }
+            examples: { dog: { summary: A dog, value: { name: Rex } }, cat: { value: { name: Tom } } }
+          application/xml: { schema: { type: string } }
+      callbacks:
+        added: { "{$request.query.url}": { post: { requestBody: { content: { application/json: { schema: { type: object, properties: { id: { type: integer } } } } } }, responses: { "200": { description: Heard. } } } } }
+      responses:
+        "201": { description: Added. }
+        default: { description: Something else. }

@@ -1,0 +1,16 @@
+---
+title: Parts
+description: Every part of a page on one site.
+template: splash
+hero:
+  tagline: What this site is for.
+  image: { file: ../../assets/dot.svg, alt: A dot }
+  actions:
+    - { text: Start here, link: /guides/asides/, icon: right-arrow }
+---
+import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components";
+
+<CardGrid>
+  <Card title="Fast" icon="rocket">It is fast.</Card>
+  <LinkCard title="Tabs" description="See the tabs." href="/guides/tabs/" />
+</CardGrid>
