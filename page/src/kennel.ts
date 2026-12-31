@@ -1,6 +1,7 @@
 import type { Element, Nodes } from "hast";
-import { fromHtml } from "hast-util-from-html";
+import { fromParse5 } from "hast-util-from-parse5";
 import { select, selectAll } from "hast-util-select";
+import { parse } from "parse5";
 import page from "../../test/sites/kennel/dist/guides/upgrade/index.html?raw";
 import list from "../../test/sites/kennel/dist/llms.txt?raw";
 
@@ -29,7 +30,7 @@ const found = (text: RegExp): string => {
 
 export const listParts = list.trim().split(/\n\n(?=## )/);
 
-export const sidebar = groupsIn(select("ul.top-level", fromHtml(page)));
+export const sidebar = groupsIn(select("ul.top-level", fromParse5(parse(page))));
 
 export const title = found(/^# (.*)/);
 

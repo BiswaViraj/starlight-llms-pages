@@ -1,6 +1,6 @@
 import type { Element, ElementContent, Parents } from "hast";
-import { fromHtml } from "hast-util-from-html";
 import { decode } from "../addresses.ts";
+import { parse } from "../markup.ts";
 import {
   attribute,
   classed,
@@ -104,7 +104,7 @@ const drawingIn = (address: string): Element | undefined => {
   const [, encoding, data] = /^data:image\/svg\+xml(?:;charset=[^;,]+)?(;base64)?,(.*)$/s.exec(address) ?? [];
   if (data === undefined) return undefined;
   const source = encoding ? Buffer.from(data, "base64").toString("utf8") : decode(data);
-  return first(tagged("svg"), fromHtml(source, { fragment: true }));
+  return first(tagged("svg"), parse(source));
 };
 
 const isLabelledPicture: Test = ({ tagName, properties }) =>
@@ -131,6 +131,13 @@ const completeLinks = (main: Element, linkTo: (href: string) => string): void =>
     const name = node.tagName === "a" ? "href" : "src";
     const address = attribute(node, name);
     if (address) node.properties[name] = linkTo(address);
+  }
+};
+
+const dropColours = (main: Element): void => {
+  for (const pre of every(tagged("pre"), main)) {
+    const lines = every(classed("ec-line"), pre);
+    for (const node of lines.length > 0 ? lines : every(tagged("code"), pre)) node.children = [text(textOf(node))];
   }
 };
 
@@ -166,6 +173,7 @@ export const tidy = (main: Element, linkTo: (href: string) => string): void => {
   placeUrlsAfterMethod(main);
   nameParts(main);
   removeFrom(main, isLeftOut);
+  dropColours(main);
   for (const tree of every(tagged("starlight-file-tree"), main)) removeFrom(tree, (node) => hasClass(node, "sr-only"));
   for (const picker of every(tagged("sl-openapi-snippet-picker"), main)) picker.children = [];
   describeImages(main);

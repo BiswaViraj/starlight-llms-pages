@@ -1,5 +1,4 @@
 import type { Element, Parents } from "hast";
-import { fromHtml } from "hast-util-from-html";
 import { select, selectAll } from "hast-util-select";
 import {
   attribute,
@@ -15,6 +14,7 @@ import {
 } from "./markdown/html.ts";
 import { tidy } from "./markdown/tidy.ts";
 import { asLine, convert, handlersFor } from "./markdown/write.ts";
+import { headOf, parse, type Tag, tagsIn } from "./markup.ts";
 import { sidebarsWithPage } from "./sidebar.ts";
 
 export type ReadingRules = {
@@ -34,20 +34,18 @@ export type Page = {
 
 const CONTENT = classed("sl-markdown-content");
 
-const META = /<meta\b(?:"[^"]*"|'[^']*'|[^'">])*>/g;
-
 const metaIn = (html: string): ((name: string) => string) => {
-  const metas = fromHtml((html.match(META) ?? []).join(""), { fragment: true });
+  const head = headOf(html);
   return (name) => {
-    const meta = first(({ properties }) => properties.name === name || properties.property === name, metas);
+    const meta = first(({ properties }) => properties.name === name || properties.property === name, head);
     return (meta && attribute(meta, "content")?.replace(/\s+/g, " ").trim()) ?? "";
   };
 };
 
-const mainIn = (html: string): Element => {
-  const end = html.lastIndexOf("</main>");
-  const start = html.search(/<main\b/);
-  const main = start < end && first(tagged("main"), fromHtml(html.slice(start, end), { fragment: true }));
+const mainIn = (html: string, tags: readonly Tag[]): Element => {
+  const start = tags.find(({ name, isEnd }) => name === "main" && !isEnd);
+  const end = tags.findLast(({ name, isEnd }) => name === "main" && isEnd);
+  const main = start && first(tagged("main"), parse(html.slice(start.start, end?.start)));
   if (!main) throw new Error("It has no `<main>`.");
   return main;
 };
@@ -103,8 +101,9 @@ export const readPage = (
   { siteDescription, excludeElements, usualAsideTitles }: ReadingRules,
   linkTo: (href: string) => string,
 ): Page => {
-  const main = mainIn(html);
-  const metaOf = metaIn(html.slice(0, html.indexOf("</head>")));
+  const tags = [...tagsIn(html)];
+  const main = mainIn(html, tags);
+  const metaOf = metaIn(html);
   const foundSelectors = excludeElements.filter((selector) => select(selector, main));
   for (const selector of foundSelectors) {
     const unwanted = new Set(selectAll(selector, main));
@@ -126,7 +125,7 @@ export const readPage = (
     summary,
     markdown: `${parts.filter(Boolean).join("\n\n")}\n`,
     isEmpty: body === "",
-    sidebars: sidebarsWithPage(html),
+    sidebars: sidebarsWithPage(html, tags),
     foundSelectors,
   };
 };

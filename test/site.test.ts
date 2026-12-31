@@ -65,6 +65,14 @@ test("no word of a page is lost, save what `excludeElements` names", async () =>
   );
 });
 
+test("what stands around a page stays out of its copy", async () => {
+  const { copies } = await buildSite("parts");
+  assert.deepEqual(
+    [...copies].filter(([, copy]) => copy.includes("Skip to content")).map(([file]) => file),
+    [],
+  );
+});
+
 test("a file of yours in public/ is never written over", async () => {
   const folder = new URL("./sites/kennel/public/guides/", import.meta.url);
   await mkdir(folder, { recursive: true });

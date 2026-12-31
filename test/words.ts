@@ -1,6 +1,7 @@
 import type { Element, Nodes, Parents } from "hast";
-import { fromHtml } from "hast-util-from-html";
+import { fromParse5 } from "hast-util-from-parse5";
 import { select, selectAll } from "hast-util-select";
+import { parse } from "parse5";
 
 const UNSEEN = [
   "script, style, template, select, starlight-tabs-restore, .sl-anchor-link, .sr-only, .katex",
@@ -35,7 +36,7 @@ const holds = (node: Parents, wanted: Element): boolean =>
   node.children.some((child) => child === wanted || ("children" in child && holds(child, wanted)));
 
 export const lostWords = (html: string, markdown: string, leftOut: string[] = []): string[] => {
-  const main = select("main", fromHtml(html));
+  const main = select("main", fromParse5(parse(html, { scriptingEnabled: false })));
   if (!main) throw new Error("The page has no main part.");
   const outside = (selector: string, around: string): Element[] => {
     const holders = selectAll(around, main);

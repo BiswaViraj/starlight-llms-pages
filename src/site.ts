@@ -1,5 +1,7 @@
-import { copyOf, isExcluded, linkFrom, listOf, type Place } from "./addresses.ts";
+import { copyOf, hrefOf, isExcluded, linkFrom, listOf, type Place } from "./addresses.ts";
 import { type Introduction, makeLlmsTxt } from "./llms-txt.ts";
+import { attribute, first } from "./markdown/html.ts";
+import { headOf } from "./markup.ts";
 import { type Page, type ReadingRules, readPage } from "./page.ts";
 import { problem } from "./problem.ts";
 
@@ -16,10 +18,14 @@ export type Source = {
 
 const REPORT = "https://github.com/BiswaViraj/starlight-llms-pages/issues";
 
-const COPY_LINK = /<link\b[^>]*\btype=["']?text\/markdown\b[^>]*>/i;
-
-export const hasCopy = (path: string, html: string, place: Place): boolean =>
-  COPY_LINK.test(html) && !isExcluded(path, place);
+export const hasCopy = (path: string, html: string, place: Place): boolean => {
+  const own = hrefOf(copyOf(path), place);
+  const link = first(
+    (node) => attribute(node, "type") === "text/markdown" && attribute(node, "href") === own,
+    headOf(html),
+  );
+  return link !== undefined && !isExcluded(path, place);
+};
 
 export const readFrom = async (site: Site, source: Source, path: string): Promise<Page> => {
   const html = await source.html(path);
