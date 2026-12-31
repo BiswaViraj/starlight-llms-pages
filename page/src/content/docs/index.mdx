@@ -62,24 +62,15 @@ import Upgrade from "../../parts/Upgrade.astro";
 </section>
 
 <section class="column">
-  <h2>Which plugin to choose</h2>
-  <table>
-    <thead>
-      <tr><th scope="col">Plugin</th><th scope="col">You want</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row">starlight-llms-pages</th>
-        <td>A list of your pages in `llms.txt`, and a Markdown copy of each.</td>
-      </tr>
-      <tr>
-        <th scope="row">[starlight-llms-txt](https://delucis.github.io/starlight-llms-txt/)</th>
-        <td>All your docs in one file, `llms-full.txt`, or a shorter one, `llms-small.txt`. Its `llms.txt` links to these files, not to the pages.</td>
-      </tr>
-      <tr>
-        <th scope="row">[starlight-md-txt](https://max-ostapenko.github.io/starlight-md-txt/)</th>
-        <td>A Markdown copy of each page and no `llms.txt`, or a Starlight older than 0.43. The copies are made from the source files.</td>
-      </tr>
-    </tbody>
-  </table>
+  <h2>How it differs</h2>
+  <div class="differs">
+    <div>
+      <h3>From starlight-llms-txt</h3>
+      <p class="plain">That one puts your docs in a few big files. Here every page has its own copy, so an LLM can read only the page it needs.</p>
+    </div>
+    <div>
+      <h3>From starlight-md-txt</h3>
+      <p class="plain">That one makes its copies from your source files and writes no `llms.txt`. Here the copies come from the built page, so your own components and API pages are in them too.</p>
+    </div>
+  </div>
 </section>
