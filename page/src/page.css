@@ -301,8 +301,7 @@ footer li a {
   color: var(--ink);
 }
 
-.steps,
-.differs {
+.steps {
   margin-top: 2.5rem;
 }
 
@@ -316,8 +315,7 @@ footer li a {
   counter-increment: s;
 }
 
-.steps > li,
-.differs > div {
+.steps > li {
   display: grid;
   grid-template-columns: 19rem minmax(0, 1fr);
   gap: 1rem 2rem;
@@ -338,8 +336,7 @@ footer li a {
   font-variant-numeric: tabular-nums;
 }
 
-.steps h3,
-.differs h3 {
+.steps h3 {
   font-size: 1.0625rem;
   line-height: 1.5;
   font-weight: 600;
@@ -700,12 +697,8 @@ a:hover {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }
-  .steps > li,
-  .differs > div {
+  .steps > li {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .differs > div {
-    row-gap: 0.25rem;
   }
   .after {
     margin-left: 0;
@@ -766,8 +759,7 @@ a:hover {
   section {
     padding-top: 5rem;
   }
-  .steps,
-  .differs {
+  .steps {
     margin-top: 1.75rem;
   }
   footer {

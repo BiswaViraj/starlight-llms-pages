@@ -34,7 +34,7 @@ import Upgrade from "../../parts/Upgrade.astro";
 
 <section class="column">
   <h2>llms.txt lists your pages</h2>
-  <p class="under">They are in the order of your sidebar. Pages that are not in it are under “Other pages”.</p>
+  <p class="under">An LLM picks the page it needs and reads only that one. The list is in the order of your sidebar. Pages that are not in it are under “Other pages”.</p>
   <List />
 </section>
 
@@ -59,18 +59,4 @@ import Upgrade from "../../parts/Upgrade.astro";
     </li>
   </ol>
   <p class="under after">You can add text to `llms.txt`, leave pages out, and leave parts of a page out. With `llmsFullTxt: true` you also get every page in one file, `llms-full.txt`. The README has [the options](https://github.com/BiswaViraj/starlight-llms-pages#options) and [the limits](https://github.com/BiswaViraj/starlight-llms-pages#limits).</p>
-</section>
-
-<section class="column">
-  <h2>There are two other plugins. Why this one?</h2>
-  <div class="differs">
-    <div>
-      <h3>starlight-llms-txt</h3>
-      <p class="plain">It joins your docs into a few big files. That's a lot to read to answer one question. With this plugin, an LLM can open the page it needs and nothing else. Want one big file too? Turn on `llmsFullTxt`.</p>
-    </div>
-    <div>
-      <h3>starlight-md-txt</h3>
-      <p class="plain">It works from your source files, so whatever your own components add is missing, and so are API pages. This plugin reads the finished page, so they're in. You get an `llms.txt` as well.</p>
-    </div>
-  </div>
 </section>
