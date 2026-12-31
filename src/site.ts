@@ -1,0 +1,54 @@
+import { copyOf, isExcluded, linkFrom, listOf, type Place } from "./addresses.ts";
+import { type Introduction, makeLlmsTxt } from "./llms-txt.ts";
+import { type Page, type ReadingRules, readPage } from "./page.ts";
+import { problem } from "./problem.ts";
+
+export type Site = {
+  readonly place: Place;
+  readonly introduction: Introduction;
+  readonly rules: ReadingRules;
+};
+
+export type Source = {
+  readonly paths: ReadonlySet<string>;
+  readonly html: (path: string) => Promise<string>;
+};
+
+const REPORT = "https://github.com/BiswaViraj/starlight-llms-pages/issues";
+
+const COPY_LINK = /<link\b[^>]*\btype=["']?text\/markdown\b[^>]*>/i;
+
+export const hasCopy = (path: string, html: string, place: Place): boolean =>
+  COPY_LINK.test(html) && !isExcluded(path, place);
+
+export const readFrom = async (site: Site, source: Source, path: string): Promise<Page> => {
+  const html = await source.html(path);
+  try {
+    return readPage(html, site.rules, (href) => linkFrom(path, href, site.place, (other) => source.paths.has(other)));
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    const failure = problem(
+      `\`${path}\` could not be turned into Markdown: ${reason}`,
+      `This is a bug in starlight-llms-pages. Report it with the page: ${REPORT}`,
+    );
+    if (error instanceof Error && error.stack) failure.stack = error.stack;
+    throw failure;
+  }
+};
+
+export type File = { readonly name: string; readonly text: string };
+
+export async function* readAll(
+  site: Site,
+  source: Source,
+  onPage: (path: string, page: Page) => void = () => {},
+): AsyncGenerator<File> {
+  const list = makeLlmsTxt(site.introduction, site.place);
+  for (const path of source.paths) {
+    const page = await readFrom(site, source, path);
+    onPage(path, page);
+    list.add(path, page);
+    yield { name: copyOf(path), text: page.markdown };
+  }
+  for (const language of site.place.languages) yield { name: listOf(language), text: list.write(language) };
+}
