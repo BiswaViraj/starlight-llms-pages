@@ -53,6 +53,10 @@ export default defineConfig({
       description: project.description,
       favicon: "/favicon.svg",
       head: [
+        {
+          tag: "meta",
+          attrs: { name: "google-site-verification", content: "5rgF5VKm_AcStj_b-OXNygV_qjxAqG7E0OOiXZja_ig" },
+        },
         ...Object.entries(share).map(([property, content]) => ({ tag: "meta", attrs: { property, content } })),
         { tag: "script", attrs: { type: "application/ld+json" }, content: JSON.stringify(facts) },
       ],
