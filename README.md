@@ -175,6 +175,7 @@ A page that is not translated yet is in these files with its original text, as S
 - The arrows of an SVG diagram are lost. Its words stay.
 - A formula drawn by MathJax becomes `[formula]`, as its TeX is not in the built page. KaTeX keeps it.
 - If your `Head` component leaves out the plugin's links, the files are still written, but your pages don't point to them.
+- `llms-full.txt` can be bigger than your host allows. Cloudflare Pages takes files up to 25 MiB.
 - The groups in `llms.txt` come from Starlight's own sidebar. If your `Sidebar` component draws another one, every page is under "Docs".
 
 ## Changes and bugs
