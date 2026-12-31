@@ -1,4 +1,4 @@
-import { copyOf, hrefOf, isExcluded, linkFrom, listOf, type Place } from "./addresses.ts";
+import { copyOf, hrefOf, isExcluded, languageOf, linkFrom, listOf, type Place } from "./addresses.ts";
 import { type Introduction, makeLlmsTxt } from "./llms-txt.ts";
 import { attribute, first } from "./markdown/html.ts";
 import { headOf } from "./markup.ts";
@@ -13,10 +13,15 @@ export type Site = {
 
 export type Source = {
   readonly paths: ReadonlySet<string>;
-  readonly html: (path: string) => Promise<string>;
+  readonly html: (path: string) => Promise<string | undefined>;
 };
 
 const REPORT = "https://github.com/BiswaViraj/starlight-llms-pages/issues";
+
+export const isStarlightPage = (path: string, html: string, place: Place): boolean => {
+  const list = hrefOf(listOf(languageOf(path, place)), place);
+  return first((node) => attribute(node, "href") === list, headOf(html)) !== undefined;
+};
 
 export const hasCopy = (path: string, html: string, place: Place): boolean => {
   const own = hrefOf(copyOf(path), place);
@@ -27,8 +32,9 @@ export const hasCopy = (path: string, html: string, place: Place): boolean => {
   return link !== undefined && !isExcluded(path, place);
 };
 
-export const readFrom = async (site: Site, source: Source, path: string): Promise<Page> => {
+export const readFrom = async (site: Site, source: Source, path: string): Promise<Page | undefined> => {
   const html = await source.html(path);
+  if (html === undefined) return undefined;
   try {
     return readPage(html, site.rules, (href) => linkFrom(path, href, site.place, (other) => source.paths.has(other)));
   } catch (error) {
@@ -52,6 +58,7 @@ export async function* readAll(
   const list = makeLlmsTxt(site.introduction, site.place);
   for (const path of source.paths) {
     const page = await readFrom(site, source, path);
+    if (!page) continue;
     onPage(path, page);
     list.add(path, page);
     yield { name: copyOf(path), text: page.markdown };

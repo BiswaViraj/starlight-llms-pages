@@ -2,7 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildSite, serveSite } from "./sites.ts";
 
-const addresses = { base: "/docs", trailingSlash: "always" } as const;
+const addresses = {
+  base: "/docs",
+  trailingSlash: "always",
+  redirects: { "/guides/first-animal": "/guides/upgrade" },
+} as const;
 
 test("astro dev serves what the build writes", async () => {
   const { address, stop } = await serveSite("kennel", addresses);

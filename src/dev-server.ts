@@ -1,9 +1,9 @@
 import { request as requestHttp } from "node:http";
 import { request as requestHttps } from "node:https";
 import type { HookParameters, IntegrationResolvedRoute } from "astro";
-import { copyOf, decode, isExcluded, listOf, pathOf, withoutBase } from "./addresses.ts";
+import { copyOf, decode, isExcluded, listOf, type Place, pathOf, withoutBase } from "./addresses.ts";
 import { type Folders, refusePublicFile } from "./built-site.ts";
-import { hasCopy, readAll, readFrom, type Site, type Source } from "./site.ts";
+import { hasCopy, isStarlightPage, readAll, readFrom, type Site, type Source } from "./site.ts";
 
 export const PATHS = "/_starlight-llms-pages/paths.json";
 
@@ -17,7 +17,7 @@ export type DevSite = {
   readonly endsWithSlash: boolean;
 };
 
-const ask = (server: Server, address: string): Promise<string> => {
+const ask = (server: Server, address: string): Promise<string | undefined> => {
   const [home] = server.resolvedUrls?.local ?? [];
   if (!home) throw new Error("The dev server has no address yet.");
   const url = new URL(address, home);
@@ -33,8 +33,10 @@ const ask = (server: Server, address: string): Promise<string> => {
       response.on("data", (chunk: Buffer) => chunks.push(chunk));
       response.on("error", reject);
       response.on("end", () => {
-        if (response.statusCode === 200) resolve(Buffer.concat(chunks).toString("utf8"));
-        else reject(new Error(`${url.pathname} answered with status ${response.statusCode}.`));
+        const { statusCode = 0 } = response;
+        if (statusCode >= 300 && statusCode < 400) resolve(undefined);
+        else if (statusCode === 200) resolve(Buffer.concat(chunks).toString("utf8"));
+        else reject(new Error(`${url.pathname} answered with status ${statusCode}.`));
       });
     });
     request.end();
@@ -49,16 +51,31 @@ export const hasManyPages = (route: IntegrationResolvedRoute): boolean => isList
 const makeSource = (server: Server, read: () => DevSite): (() => Promise<Source>) => {
   const isStarlight = new Map<string, boolean>();
 
-  const html = async (path: string): Promise<string> => {
+  const answerOf = (path: string): Promise<string | undefined> => {
     const { site, endsWithSlash } = read();
     const address = path === "/" ? "/" : `${encodeURI(path)}${endsWithSlash ? "/" : ""}`;
     return ask(server, `${site.place.base}${address}`);
   };
 
+  const html = async (path: string): Promise<string | undefined> => {
+    const text = await answerOf(path);
+    return text !== undefined && hasCopy(path, text, read().site.place) ? text : undefined;
+  };
+
+  const holdsStarlightPages = async (paths: readonly string[], place: Place): Promise<boolean> => {
+    for (const path of paths) {
+      const text = await answerOf(path);
+      if (text !== undefined) return isStarlightPage(path, text, place);
+    }
+    return false;
+  };
+
   return async () => {
     const { site, routes } = read();
     const { place } = site;
-    const params = JSON.parse(await ask(server, `${place.base}${PATHS}`)) as Params[][];
+    const found = await ask(server, `${place.base}${PATHS}`);
+    if (found === undefined) throw new Error(`${PATHS} answered with a redirect.`);
+    const params = JSON.parse(found) as Params[][];
     const many = routes.filter(hasManyPages).map((route, index) => ({
       route,
       paths: (params[index] ?? []).map((values) => pathOf(decode(route.generate(values)))),
@@ -69,10 +86,8 @@ const makeSource = (server: Server, read: () => DevSite): (() => Promise<Source>
     const paths = new Set<string>();
     for (const { route, paths: found } of [...single, ...many]) {
       const own = found.filter((path) => !isExcluded(path, place) && !path.endsWith("/404") && !paths.has(path));
-      const [sample] = own;
-      if (!sample) continue;
-      if (!isStarlight.has(route.entrypoint))
-        isStarlight.set(route.entrypoint, hasCopy(sample, await html(sample), place));
+      if (own.length === 0) continue;
+      if (!isStarlight.has(route.entrypoint)) isStarlight.set(route.entrypoint, await holdsStarlightPages(own, place));
       if (isStarlight.get(route.entrypoint)) for (const path of own) paths.add(path);
     }
     return { paths: new Set([...paths].sort((a, b) => a.localeCompare(b, "en"))), html };
@@ -90,7 +105,7 @@ export const serveCopies = (server: Server, read: () => DevSite): void => {
     const path = isList ? undefined : [...source.paths].find((path) => copyOf(path) === name);
     if (!isList && !path) return undefined;
     refusePublicFile(name, folders);
-    if (path) return (await readFrom(site, source, path)).markdown;
+    if (path) return (await readFrom(site, source, path))?.markdown;
     let text: string | undefined;
     for await (const file of readAll(site, source)) if (file.name === name) text = file.text;
     return text;
