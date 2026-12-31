@@ -77,6 +77,16 @@ export const first = (test: Test, node: Parents): Element | undefined => {
 export const contains = (node: Nodes, wanted: Element): boolean =>
   node === wanted || ("children" in node && node.children.some((child) => contains(child, wanted)));
 
+const isMedia = tagged("audio", "iframe", "img", "input", "video");
+
+const isShown: Test = (node) => isMedia(node) || (node.tagName === "svg" && Boolean(node.properties.ariaLabel));
+
+export const holdsMoreThan = (node: Parents, parts: readonly (Element | undefined)[]): boolean =>
+  node.children.some((child) => {
+    if (child.type === "text") return child.value.trim() !== "";
+    return isElement(child) && !parts.includes(child) && (isShown(child) || holdsMoreThan(child, parts));
+  });
+
 export const removeFrom = (node: Parents, isUnwanted: Test): void => {
   node.children = (node.children as ElementContent[]).filter((child) => !(isElement(child) && isUnwanted(child)));
   for (const child of elementsIn(node)) removeFrom(child, isUnwanted);

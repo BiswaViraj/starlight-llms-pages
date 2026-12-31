@@ -9,10 +9,15 @@ const UNSEEN = [
   ".sl-openapi-key details > summary",
 ];
 
-const labelOf = ({ tagName, properties }: Element): string | undefined => {
+const textOf = (node: Nodes): string =>
+  node.type === "text" ? node.value : "children" in node ? node.children.map(textOf).join("") : "";
+
+const labelOf = (node: Element): string | undefined => {
+  const { tagName, properties } = node;
   if (tagName === "img") return String(properties.alt ?? "");
   if (tagName === "input" && properties.type === "text") return String(properties.value);
-  return properties.role === "img" && properties.ariaLabel ? String(properties.ariaLabel) : undefined;
+  const isIconLink = tagName === "a" && !select("img", node) && !/\S/.test(textOf(node));
+  return (properties.role === "img" || isIconLink) && properties.ariaLabel ? String(properties.ariaLabel) : undefined;
 };
 
 const seen = (node: Nodes, unseen: Set<Nodes>): string => {

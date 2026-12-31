@@ -1,7 +1,7 @@
 import type { Element } from "hast";
 import type { Handle, State } from "hast-util-to-mdast";
 import type { Html, List, ListItem, Paragraph, PhrasingContent, RootContent, Text } from "mdast";
-import { lineOf } from "./html.ts";
+import { holdsMoreThan, lineOf } from "./html.ts";
 
 export type Flow = ListItem["children"];
 export type Handlers = Record<string, Handle>;
@@ -23,6 +23,13 @@ export const wordsOf = (state: State, node: Element): PhrasingContent[] => {
   const nodes = state.all(node) as RootContent[];
   return nodes.flatMap((child) => (child.type === "paragraph" ? child.children : [child as PhrasingContent]));
 };
+
+export const asItIs: Handle = (state, node) => state.toFlow(state.all(node));
+
+export const madeOf =
+  (partsOf: (node: Element) => (Element | undefined)[], write: Handle): Handle =>
+  (state, node, parent) =>
+    (holdsMoreThan(node, partsOf(node)) ? asItIs : write)(state, node, parent);
 
 const isShort = (children: Flow): boolean =>
   children.every(({ type }, index) => (index === 0 ? type === "paragraph" : type === "list"));

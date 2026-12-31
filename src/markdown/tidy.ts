@@ -10,6 +10,7 @@ import {
   every,
   first,
   hasClass,
+  holdsMoreThan,
   isElement,
   lineOf,
   removeFrom,
@@ -131,6 +132,8 @@ const completeLinks = (main: Element, linkTo: (href: string) => string): void =>
     const name = node.tagName === "a" ? "href" : "src";
     const address = attribute(node, name);
     if (address) node.properties[name] = linkTo(address);
+    const label = attribute(node, "ariaLabel") ?? attribute(node, "title");
+    if (node.tagName === "a" && label && !holdsMoreThan(node, [])) node.children = [text(label)];
   }
 };
 

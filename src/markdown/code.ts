@@ -1,7 +1,18 @@
 import type { Element } from "hast";
 import type { Code } from "mdast";
-import type { Handlers } from "./convert.ts";
-import { attribute, classed, classesOf, every, first, hasClass, lineOf, tagged, textOf } from "./html.ts";
+import { asItIs, type Handlers } from "./convert.ts";
+import {
+  attribute,
+  classed,
+  classesOf,
+  every,
+  first,
+  hasClass,
+  holdsMoreThan,
+  lineOf,
+  tagged,
+  textOf,
+} from "./html.ts";
 
 const languageOf = (pre: Element): string | undefined => {
   const named = attribute(pre, "dataLanguage") ?? (hasClass(pre, "mermaid") ? "mermaid" : undefined);
@@ -13,7 +24,7 @@ const languageOf = (pre: Element): string | undefined => {
 
 const titleOf = (frame: Element, pre: Element): string | undefined => {
   const caption = first(tagged("figcaption"), frame);
-  const title = caption && (first(classed("title"), caption) ?? (hasClass(caption, "header") ? undefined : caption));
+  const title = caption && hasClass(caption, "header") ? first(classed("title"), caption) : caption;
   return lineOf(title) || attribute(pre, "ariaLabel");
 };
 
@@ -48,8 +59,9 @@ export const codeIn = (frame: Element, pre: Element): Code => {
 
 export const codeHandlers: Handlers = {
   pre: (_, node) => codeIn(node, node),
-  figure(state, node) {
+  figure(state, node, parent) {
     const [pre, ...others] = every(tagged("pre"), node);
-    return pre && others.length === 0 ? codeIn(node, pre) : state.toFlow(state.all(node));
+    const isOnlyCode = others.length === 0 && !holdsMoreThan(node, [pre, first(tagged("figcaption"), node)]);
+    return pre && isOnlyCode ? codeIn(node, pre) : asItIs(state, node, parent);
   },
 };
